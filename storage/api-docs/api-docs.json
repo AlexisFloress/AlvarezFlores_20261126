@@ -1,0 +1,762 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Documentación de API de Miguel Alexis Alvarez Flores",
+        "description": "API de zonas y autenticación desarrollada por Miguel Alexis Alvarez Flores, carnet AF100121, para la Universidad Francisco Gavidia.",
+        "contact": {
+            "name": "Miguel Alexis Alvarez Flores — AF100121"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/",
+            "description": "Servidor actual"
+        }
+    ],
+    "paths": {
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Registrar un usuario y obtener un token",
+                "operationId": "register",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Miguel Alexis Alvarez Flores",
+                                        "maxLength": 255
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "estudiante@example.com",
+                                        "maxLength": 255
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 6
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Usuario registrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaAutenticacion"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidacionFallida"
+                    }
+                }
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Iniciar sesión y obtener un token",
+                "operationId": "login",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "estudiante@example.com",
+                                        "maxLength": 255
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sesión iniciada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaAutenticacion"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Credenciales incorrectas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Invalid Credentials"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidacionFallida"
+                    }
+                }
+            }
+        },
+        "/api/profile": {
+            "get": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Obtener el perfil del usuario autenticado",
+                "operationId": "profile",
+                "responses": {
+                    "200": {
+                        "description": "Perfil del usuario",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Usuario"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/user": {
+            "get": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Obtener el usuario autenticado",
+                "operationId": "user",
+                "responses": {
+                    "200": {
+                        "description": "Usuario autenticado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Usuario"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Cerrar sesión revocando el token actual",
+                "operationId": "logout",
+                "responses": {
+                    "200": {
+                        "description": "Token revocado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logout Successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NoAutenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/zonas": {
+            "get": {
+                "tags": [
+                    "Zona"
+                ],
+                "summary": "Obtener todas las zonas registradas",
+                "operationId": "obtenerZonas",
+                "responses": {
+                    "200": {
+                        "description": "Zonas encontradas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaZonas"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ZonasNoEncontradas"
+                    }
+                }
+            }
+        },
+        "/api/zona/{idzona}": {
+            "get": {
+                "tags": [
+                    "Zona"
+                ],
+                "summary": "Obtener una zona por su identificador",
+                "operationId": "obtenerZona",
+                "parameters": [
+                    {
+                        "name": "idzona",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Zona encontrada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaZonas"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/IdentificadorInvalido"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ZonasNoEncontradas"
+                    }
+                }
+            }
+        },
+        "/api/zonaspais/{idpais}": {
+            "get": {
+                "tags": [
+                    "Zona"
+                ],
+                "summary": "Obtener todas las zonas de un país",
+                "operationId": "obtenerZonaPais",
+                "parameters": [
+                    {
+                        "name": "idpais",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Zonas encontradas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaZonas"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/IdentificadorInvalido"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ZonasNoEncontradas"
+                    }
+                }
+            }
+        },
+        "/api/nuevazona": {
+            "post": {
+                "tags": [
+                    "Zona"
+                ],
+                "summary": "Crear una zona para un país",
+                "operationId": "crearZona",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "idpais",
+                                    "nombrezona"
+                                ],
+                                "properties": {
+                                    "idpais": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "minimum": 1
+                                    },
+                                    "nombrezona": {
+                                        "type": "string",
+                                        "example": "Zona de prueba",
+                                        "maxLength": 50
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Zona creada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaZonaCreada"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidacionFallida"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Usuario": {
+                "required": [
+                    "id",
+                    "name",
+                    "email"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ErrorValidacion"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Miguel Alexis Alvarez Flores"
+                            },
+                            "email": {
+                                "type": "string",
+                                "format": "email",
+                                "example": "estudiante@example.com"
+                            },
+                            "email_verified_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true
+                            },
+                            "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "updated_at": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "RespuestaAutenticacion": {
+                "required": [
+                    "message",
+                    "token",
+                    "user"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ErrorValidacion"
+                    },
+                    {
+                        "properties": {
+                            "message": {
+                                "type": "string"
+                            },
+                            "token": {
+                                "description": "Token Bearer de Sanctum",
+                                "type": "string"
+                            },
+                            "user": {
+                                "$ref": "#/components/schemas/Usuario"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "ErrorValidacion": {
+                "required": [
+                    "message",
+                    "errors"
+                ],
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "The given data was invalid."
+                    },
+                    "errors": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Zona": {
+                "required": [
+                    "id_zona",
+                    "id_pais",
+                    "nombre_zona"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ErrorValidacion"
+                    },
+                    {
+                        "properties": {
+                            "id_zona": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "id_pais": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "nombre_zona": {
+                                "type": "string",
+                                "example": "Zona Occidental"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "EstadoZona": {
+                "required": [
+                    "code",
+                    "msg"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ErrorValidacion"
+                    },
+                    {
+                        "properties": {
+                            "code": {
+                                "type": "integer",
+                                "example": 200
+                            },
+                            "msg": {
+                                "type": "string",
+                                "example": ""
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "RespuestaZonas": {
+                "required": [
+                    "success",
+                    "status",
+                    "msg",
+                    "data",
+                    "errors",
+                    "total"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ErrorValidacion"
+                    },
+                    {
+                        "properties": {
+                            "success": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "status": {
+                                "type": "integer",
+                                "example": 200
+                            },
+                            "msg": {
+                                "type": "string",
+                                "example": "Valores encontrados"
+                            },
+                            "data": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/Zona"
+                                }
+                            },
+                            "errors": {
+                                "$ref": "#/components/schemas/EstadoZona"
+                            },
+                            "total": {
+                                "type": "integer",
+                                "example": 1
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "RespuestaZonaCreada": {
+                "required": [
+                    "success",
+                    "status",
+                    "msg",
+                    "data",
+                    "errors",
+                    "total"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ErrorValidacion"
+                    },
+                    {
+                        "properties": {
+                            "success": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "status": {
+                                "type": "integer",
+                                "example": 200
+                            },
+                            "msg": {
+                                "type": "string",
+                                "example": "Valores guardados correctamente"
+                            },
+                            "data": {
+                                "$ref": "#/components/schemas/Zona"
+                            },
+                            "errors": {
+                                "$ref": "#/components/schemas/EstadoZona"
+                            },
+                            "total": {
+                                "type": "integer",
+                                "example": 1
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "ErrorZona": {
+                "required": [
+                    "success",
+                    "status",
+                    "msg",
+                    "data",
+                    "errors",
+                    "total"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ErrorValidacion"
+                    },
+                    {
+                        "properties": {
+                            "success": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "status": {
+                                "type": "integer",
+                                "example": 404
+                            },
+                            "msg": {
+                                "type": "string",
+                                "example": "No se han encontrado valores"
+                            },
+                            "data": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/Zona"
+                                }
+                            },
+                            "errors": {
+                                "$ref": "#/components/schemas/EstadoZona"
+                            },
+                            "total": {
+                                "type": "integer",
+                                "example": 0
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            }
+        },
+        "responses": {
+            "ValidacionFallida": {
+                "description": "Datos de entrada inválidos",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorValidacion"
+                        }
+                    }
+                }
+            },
+            "NoAutenticado": {
+                "description": "Token ausente, inválido o revocado",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "example": "Unauthenticated."
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "ZonasNoEncontradas": {
+                "description": "No se encontraron zonas",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorZona"
+                        },
+                        "example": {
+                            "success": false,
+                            "status": 404,
+                            "msg": "No se han encontrado valores",
+                            "data": [],
+                            "errors": {
+                                "code": 404,
+                                "msg": "Datos no encontrados"
+                            },
+                            "total": 0
+                        }
+                    }
+                }
+            },
+            "IdentificadorInvalido": {
+                "description": "El identificador debe ser un entero mayor que cero. El campo status y errors.code valen 400.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorZona"
+                        },
+                        "example": {
+                            "success": false,
+                            "status": 400,
+                            "msg": "El identificador debe ser un entero mayor que cero",
+                            "data": [],
+                            "errors": {
+                                "code": 400,
+                                "msg": "El identificador de zona es inválido"
+                            },
+                            "total": 0
+                        }
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Token de Sanctum obtenido al registrarse o iniciar sesión.",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Zona",
+            "description": "Consulta y creación de zonas de la base catalogos"
+        },
+        {
+            "name": "Autenticación",
+            "description": "Registro, inicio y cierre de sesión y perfil"
+        }
+    ]
+}
